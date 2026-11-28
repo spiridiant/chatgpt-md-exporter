@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Markdown Exporter
 // @namespace    https://github.com/spiridiant/chatgpt-md-exporter
-// @version      1.0.0
+// @version      1.1.0
 // @description  One-click export of any ChatGPT conversation (/c/...) or share link (/share/...) to Markdown using ChatGPT's backend JSON.
 // @author       Eli Gu
 // @license      MIT
@@ -25,6 +25,7 @@
   const TOAST_ID = '__chatgpt_md_exporter_toast__';
   const SETTING_FLOATING_BUTTON = 'showFloatingButton';
   const SETTING_INCLUDE_COMMENTARY = 'includeCommentary';
+  const SETTING_INCLUDE_TIMESTAMPS = 'includeTimestamps';
 
   let isExporting = false;
   let lastCheckedPath = '';
@@ -141,16 +142,36 @@
     return nodes;
   }
 
-  function buildMarkdown(data, includeCommentary) {
+  function formatLocalTimestamp(epochSeconds) {
+    if (
+      typeof epochSeconds !== 'number' ||
+      !Number.isFinite(epochSeconds) ||
+      epochSeconds <= 0
+    ) {
+      return null;
+    }
+    const d = new Date(epochSeconds * 1000);
+    if (Number.isNaN(d.getTime())) return null;
+    const pad = (n) => String(n).padStart(2, '0');
+    return (
+      `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ` +
+      `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+    );
+  }
+
+  function buildMarkdown(data, { includeCommentary, includeTimestamps }) {
     const nodes = extractNodes(data);
     const title = (data.title || 'ChatGPT Conversation').trim();
-    const md = [
-      `# ${title}`,
-      '',
-      `- **URL:** ${location.href}`,
-      `- **Exported:** ${new Date().toISOString()}`,
-      '',
-    ];
+    const md = [`# ${title}`, '', `- **URL:** ${location.href}`];
+
+    if (includeTimestamps) {
+      const created = formatLocalTimestamp(data.create_time);
+      const updated = formatLocalTimestamp(data.update_time);
+      if (created) md.push(`- **Created:** ${created}`);
+      if (updated) md.push(`- **Updated:** ${updated}`);
+    }
+
+    md.push(`- **Exported:** ${formatLocalTimestamp(Date.now() / 1000)}`, '');
 
     let count = 0;
     for (const node of nodes) {
@@ -195,7 +216,14 @@
 
       count++;
       const label = role === 'user' ? 'User' : 'Assistant';
-      md.push('---', '', `## ${String(count).padStart(3, '0')} — ${label}`, '');
+      md.push('---', '', `## ${String(count).padStart(3, '0')} — ${label}`);
+      const msgTime = includeTimestamps
+        ? formatLocalTimestamp(msg.create_time)
+        : null;
+      if (msgTime) {
+        md.push(`*${msgTime}*`);
+      }
+      md.push('');
       if (text) md.push(text, '');
       for (const att of attachments) {
         md.push(
@@ -351,7 +379,13 @@
       const includeCommentary = Boolean(
         getSetting(SETTING_INCLUDE_COMMENTARY, false)
       );
-      const { count, filename, content } = buildMarkdown(data, includeCommentary);
+      const includeTimestamps = Boolean(
+        getSetting(SETTING_INCLUDE_TIMESTAMPS, true)
+      );
+      const { count, filename, content } = buildMarkdown(data, {
+        includeCommentary,
+        includeTimestamps,
+      });
 
       if (count === 0) {
         throw new Error('No visible messages found in backend response.');
@@ -471,6 +505,9 @@
     }
 
     const showBtn = Boolean(getSetting(SETTING_FLOATING_BUTTON, true));
+    const includeTimestamps = Boolean(
+      getSetting(SETTING_INCLUDE_TIMESTAMPS, true)
+    );
     const includeCommentary = Boolean(
       getSetting(SETTING_INCLUDE_COMMENTARY, false)
     );
@@ -490,6 +527,20 @@
           syncFloatingButton();
           registerMenuCommands();
           showToast(`Floating export button ${next ? 'enabled' : 'hidden'}.`);
+        }
+      )
+    );
+
+    menuCommandIds.push(
+      GM_registerMenuCommand(
+        `Include Timestamps: ${includeTimestamps ? 'ON' : 'OFF'}`,
+        () => {
+          const next = !Boolean(getSetting(SETTING_INCLUDE_TIMESTAMPS, true));
+          setSetting(SETTING_INCLUDE_TIMESTAMPS, next);
+          registerMenuCommands();
+          showToast(
+            `Timestamps will be ${next ? 'included' : 'excluded'} in exports.`
+          );
         }
       )
     );

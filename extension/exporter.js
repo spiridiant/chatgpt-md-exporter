@@ -101,14 +101,30 @@
       nodes.reverse();
     }
 
+    function formatLocalTimestamp(epochSeconds) {
+      if (
+        typeof epochSeconds !== 'number' ||
+        !Number.isFinite(epochSeconds) ||
+        epochSeconds <= 0
+      ) {
+        return null;
+      }
+      const d = new Date(epochSeconds * 1000);
+      if (Number.isNaN(d.getTime())) return null;
+      const pad = (n) => String(n).padStart(2, '0');
+      return (
+        `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ` +
+        `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+      );
+    }
+
     const title = (data.title || 'ChatGPT Conversation').trim();
-    const md = [
-      `# ${title}`,
-      '',
-      `- **URL:** ${location.href}`,
-      `- **Exported:** ${new Date().toISOString()}`,
-      '',
-    ];
+    const md = [`# ${title}`, '', `- **URL:** ${location.href}`];
+    const created = formatLocalTimestamp(data.create_time);
+    const updated = formatLocalTimestamp(data.update_time);
+    if (created) md.push(`- **Created:** ${created}`);
+    if (updated) md.push(`- **Updated:** ${updated}`);
+    md.push(`- **Exported:** ${formatLocalTimestamp(Date.now() / 1000)}`, '');
 
     let count = 0;
     for (const node of nodes) {
@@ -147,7 +163,10 @@
 
       count++;
       const label = role === 'user' ? 'User' : 'Assistant';
-      md.push('---', '', `## ${String(count).padStart(3, '0')} — ${label}`, '');
+      md.push('---', '', `## ${String(count).padStart(3, '0')} — ${label}`);
+      const msgTime = formatLocalTimestamp(msg.create_time);
+      if (msgTime) md.push(`*${msgTime}*`);
+      md.push('');
       if (text) md.push(text, '');
       for (const a of atts) {
         md.push(`> Attachment: ${a.name || 'unnamed'} (${a.mime_type || 'unknown'})`, '');

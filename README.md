@@ -13,6 +13,7 @@ Available in two minimal, zero-dependency formats:
 
 - Exports the active conversation branch in chronological order (via `linear_conversation` or walking `mapping` from `current_node`).
 - Supports standard chats, Custom GPT chats, Project chats, and logged-out public `/share/` links.
+- Includes local-time `Created` / `Updated` conversation metadata and per-message timestamps (toggleable in the userscript menu).
 - Strips ChatGPT internal citation sentinel characters (`\uE200`–`\uE2FF`) and preserves attachment metadata lines.
 - Excludes hidden/tool/commentary status turns by default (with an optional toggle in the userscript menu to include commentary messages).
 - Sanitizes conversation titles into safe cross-platform `.md` filenames.
@@ -31,6 +32,7 @@ From your userscript manager's toolbar menu on `chatgpt.com`:
 
 - **Export Conversation to Markdown** — triggers an immediate `.md` download.
 - **Floating Export Button: ON / OFF** — toggles the bottom-right floating button.
+- **Include Timestamps: ON / OFF** — toggles `Created` / `Updated` header metadata and per-message local timestamps (on by default).
 - **Include Commentary Messages: OFF / ON** — toggles whether assistant `commentary` status updates (e.g., *"I'll check those files..."*) are included in the Markdown output.
 
 ## Option 2: Install the Browser Extension (Chrome / Edge / Brave / Vivaldi)
@@ -52,17 +54,21 @@ From your userscript manager's toolbar menu on `chatgpt.com`:
 # Conversation Title
 
 - **URL:** https://chatgpt.com/c/...
-- **Exported:** 2026-11-28T00:00:00.000Z
+- **Created:** 2026-11-28 03:40:00
+- **Updated:** 2026-11-28 03:45:12
+- **Exported:** 2026-11-28 03:50:00
 
 ---
 
 ## 001 — User
+*2026-11-28 03:40:05*
 
 Your prompt here.
 
 ---
 
 ## 002 — Assistant
+*2026-11-28 03:40:19*
 
 ChatGPT's response here.
 ```
