@@ -1,10 +1,12 @@
 // ==UserScript==
 // @name         ChatGPT Markdown Exporter
-// @namespace    https://github.com/chatgpt-md-exporter
+// @namespace    https://github.com/spiridiant/chatgpt-md-exporter
 // @version      1.0.0
 // @description  One-click export of any ChatGPT conversation (/c/...) or share link (/share/...) to Markdown using ChatGPT's backend JSON.
 // @author       Eli Gu
 // @license      MIT
+// @homepageURL  https://github.com/spiridiant/chatgpt-md-exporter
+// @supportURL   https://github.com/spiridiant/chatgpt-md-exporter/issues
 // @match        https://chatgpt.com/*
 // @match        https://chat.openai.com/*
 // @icon         data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%230d9488"/><path d="M32 16v22m0 0l-9-9m9 9l9-9M18 46h28" fill="none" stroke="%23ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>

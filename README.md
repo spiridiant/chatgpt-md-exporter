@@ -21,7 +21,7 @@ Available in two minimal, zero-dependency formats:
 ## Option 1: Install the Userscript (Tampermonkey / Violentmonkey)
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
-2. Install [`userscript/chatgpt-md-exporter.user.js`](userscript/chatgpt-md-exporter.user.js) (click **Raw** on GitHub, install from Greasy Fork, or paste the script into a new userscript in your manager).
+2. **[Click here to install `chatgpt-md-exporter.user.js`](https://raw.githubusercontent.com/spiridiant/chatgpt-md-exporter/main/userscript/chatgpt-md-exporter.user.js)** (Tampermonkey/Violentmonkey will prompt to install automatically — or install via Greasy Fork).
 3. Open any ChatGPT chat (`/c/...`) or share link (`/share/...`).
 4. Click the floating **Export MD** button in the bottom-right corner, or open the Tampermonkey/Violentmonkey toolbar menu and click **Export Conversation to Markdown**.
 
